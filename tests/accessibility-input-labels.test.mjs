@@ -38,8 +38,7 @@ test("all visible input, textarea and select controls have an accessible name", 
   const controls = [...html.matchAll(/<(input|textarea|select)\b([^>]*)>/gi)];
   const unnamed = controls.filter((match) => {
     const attributes = match[2];
-    const type = attributes.match(/\btype=["']([^"']+)["']/i)?.[1];
-    if (/\bhidden\b/i.test(attributes) || type === "hidden") return false;
+    if (isNonVisibleControl(attributes)) return false;
     if (/\baria-label=["'][^"']+["']/i.test(attributes)) return false;
     const id = attributes.match(/\bid=["']([^"']+)["']/i)?.[1];
     return !id || !explicitlyLabelled.has(id);
