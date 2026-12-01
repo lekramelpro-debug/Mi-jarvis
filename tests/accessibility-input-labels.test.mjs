@@ -5,9 +5,9 @@ import { readFile } from "node:fs/promises";
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 
 function isNonVisibleControl(attributes) {
-  const type = attributes.match(/\\btype\\s*=\\s*(?:"([^"]+)"|'([^']+)'|([^\\s>]+))/i);
+  const type = attributes.match(/\btype\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))/i);
   const typeValue = (type?.[1] || type?.[2] || type?.[3] || "").toLowerCase();
-  const hasHiddenAttribute = /(?:^|\\s)hidden(?:\\s|=|$)/i.test(attributes);
+  const hasHiddenAttribute = /(?:^|\s)hidden(?:\s|=|$)/i.test(attributes);
   return hasHiddenAttribute || typeValue === "hidden";
 }
 
