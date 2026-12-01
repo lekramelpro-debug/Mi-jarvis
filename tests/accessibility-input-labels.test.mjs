@@ -4,6 +4,19 @@ import { readFile } from "node:fs/promises";
 
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 
+function isNonVisibleControl(attributes) {
+  const type = attributes.match(/\\btype\\s*=\\s*(?:"([^"]+)"|'([^']+)'|([^\\s>]+))/i);
+  const typeValue = (type?.[1] || type?.[2] || type?.[3] || "").toLowerCase();
+  const hasHiddenAttribute = /(?:^|\\s)hidden(?:\\s|=|$)/i.test(attributes);
+  return hasHiddenAttribute || typeValue === "hidden";
+}
+
+test("aria-hidden alone does not exempt a visible control from accessibility checks", () => {
+  assert.equal(isNonVisibleControl('aria-hidden="true"'), false);
+  assert.equal(isNonVisibleControl('hidden'), true);
+  assert.equal(isNonVisibleControl('type="hidden"'), true);
+});
+
 test("task and search inputs expose accessible names", () => {
   assert.match(html, /<input\b[^>]*id="taskInput"[^>]*aria-label="Nueva tarea"/);
   assert.match(html, /<input\b[^>]*id="searchInput"[^>]*aria-label="Consulta de búsqueda"/);
