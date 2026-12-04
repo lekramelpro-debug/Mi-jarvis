@@ -1,5 +1,6 @@
-const CACHE_NAME = "jarvis-cache-v44";
-const FILES = ["./", "./index.html", "./styles.css", "./app.js?v=jarvis-44", "./manifest.webmanifest"];
+const CACHE_PREFIX = "jarvis-cache-";
+const CACHE_NAME = "jarvis-cache-v45";
+const FILES = ["./", "./index.html", "./styles.css", "./app.js?v=jarvis-45", "./manifest.webmanifest"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
@@ -13,7 +14,7 @@ self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(
-        keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
+        keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
   );
