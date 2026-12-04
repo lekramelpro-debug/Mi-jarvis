@@ -56,3 +56,18 @@ test("espera a la caché y a clients.claim antes de completar el ciclo de vida",
   assert.match(installBlock, /event\.waitUntil\([\s\S]*?self\.skipWaiting\(\)/);
   assert.match(activateBlock, /event\.waitUntil\([\s\S]*?self\.clients\.claim\(\)/);
 });
+
+test("solo elimina cachés antiguas propiedad de JARVIS y conserva cachés de otras apps", () => {
+  assert.match(serviceWorker, /const CACHE_PREFIX = "jarvis-cache-"/);
+  assert.match(serviceWorker, /keys\.filter\(key => key\.startsWith\(CACHE_PREFIX\) && key !== CACHE_NAME\)/);
+  assert.doesNotMatch(serviceWorker, /keys\.filter\(key => key !== CACHE_NAME\)/);
+});
+
+test("invalida la caché PWA al actualizar el frontend", () => {
+  const htmlVersion = html.match(/app\.js\?v=jarvis-(\d+)/)?.[1];
+  const cacheVersion = serviceWorker.match(/jarvis-cache-v(\d+)/)?.[1];
+  const workerAppVersion = serviceWorker.match(/app\.js\?v=jarvis-(\d+)/)?.[1];
+  assert.equal(cacheVersion, "45");
+  assert.equal(htmlVersion, cacheVersion);
+  assert.equal(workerAppVersion, cacheVersion);
+});
