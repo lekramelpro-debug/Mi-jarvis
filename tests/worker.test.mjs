@@ -7,7 +7,7 @@ const workerModule = await import(
   "data:text/javascript;base64," + Buffer.from(source).toString("base64")
 );
 const worker = workerModule.default;
-const { providerDiagnostic } = workerModule;
+const { providerDiagnostic, fetchWithTimeout } = workerModule;
 
 const ALLOWED_ORIGIN = "https://lekramelpro-debug.github.io";
 
@@ -28,6 +28,27 @@ function makeRequest(body, options = {}) {
 const validMessages = [
   { role: "user", text: "Hola, JARVIS." }
 ];
+
+test("cancela la petición Gemini cuando se agota el timeout", async () => {
+  const originalFetch = globalThis.fetch;
+  let aborted = false;
+  globalThis.fetch = async (_url, options) => new Promise((resolve, reject) => {
+    options.signal.addEventListener("abort", () => {
+      aborted = true;
+      reject(new DOMException("La petición fue cancelada", "AbortError"));
+    }, { once: true });
+  });
+
+  try {
+    await assert.rejects(
+      fetchWithTimeout("https://gemini.test/generate", { method: "POST" }, 10, "Gemini"),
+      /Gemini ha superado el tiempo máximo de espera/
+    );
+    assert.equal(aborted, true);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
 
 test("rechaza orígenes no autorizados antes de llamar a la IA", async () => {
   let called = false;
