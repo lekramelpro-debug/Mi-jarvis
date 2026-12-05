@@ -195,6 +195,21 @@ function withTimeout(promise, ms, label) {
   ]).finally(() => clearTimeout(timer));
 }
 
+export async function fetchWithTimeout(url, options, ms, label) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } catch (error) {
+    if (controller.signal.aborted) {
+      throw new Error(label + " ha superado el tiempo máximo de espera.");
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function askCloudflare(env, messages) {
   if (!env.AI || typeof env.AI.run !== "function") {
     throw new Error("Workers AI no está disponible.");
@@ -240,7 +255,7 @@ async function askGemini(env, messages, model = GEMINI_MODEL, timeoutMs = AI_TIM
   };
 
   const firstAttemptAt = Date.now();
-  let response = await withTimeout(fetch(url, options), timeoutMs, model === GEMINI_MODEL ? "Gemini" : "Gemini Flash-Lite");
+  let response = await fetchWithTimeout(url, options, timeoutMs, model === GEMINI_MODEL ? "Gemini" : "Gemini Flash-Lite");
   let data = await response.json().catch(() => ({}));
 
   // Un 5xx rápido suele ser transitorio. Solo hacemos un reintento breve
@@ -249,8 +264,9 @@ async function askGemini(env, messages, model = GEMINI_MODEL, timeoutMs = AI_TIM
   const firstAttemptWasQuick = Date.now() - firstAttemptAt <= GEMINI_RETRY_WINDOW_MS;
   if (allowRetry && !response.ok && transientStatus && firstAttemptWasQuick) {
     await new Promise(resolve => setTimeout(resolve, GEMINI_RETRY_DELAY_MS));
-    response = await withTimeout(
-      fetch(url, options),
+    response = await fetchWithTimeout(
+      url,
+      options,
       GEMINI_RETRY_TIMEOUT_MS,
       "Gemini (reintento)"
     );
