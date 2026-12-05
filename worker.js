@@ -195,11 +195,16 @@ function withTimeout(promise, ms, label) {
   ]).finally(() => clearTimeout(timer));
 }
 
-export async function fetchWithTimeout(url, options, ms, label) {
+export async function fetchJsonWithTimeout(url, options, ms, label) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ms);
   try {
-    return await fetch(url, { ...options, signal: controller.signal });
+    const response = await fetch(url, { ...options, signal: controller.signal });
+    const data = await response.json().catch(error => {
+      if (controller.signal.aborted) throw error;
+      return {};
+    });
+    return { response, data };
   } catch (error) {
     if (controller.signal.aborted) {
       throw new Error(label + " ha superado el tiempo máximo de espera.");
@@ -255,8 +260,7 @@ async function askGemini(env, messages, model = GEMINI_MODEL, timeoutMs = AI_TIM
   };
 
   const firstAttemptAt = Date.now();
-  let response = await fetchWithTimeout(url, options, timeoutMs, model === GEMINI_MODEL ? "Gemini" : "Gemini Flash-Lite");
-  let data = await response.json().catch(() => ({}));
+  let { response, data } = await fetchJsonWithTimeout(url, options, timeoutMs, model === GEMINI_MODEL ? "Gemini" : "Gemini Flash-Lite");
 
   // Un 5xx rápido suele ser transitorio. Solo hacemos un reintento breve
   // si aún queda margen dentro del timeout global del navegador (33 s).
@@ -264,13 +268,12 @@ async function askGemini(env, messages, model = GEMINI_MODEL, timeoutMs = AI_TIM
   const firstAttemptWasQuick = Date.now() - firstAttemptAt <= GEMINI_RETRY_WINDOW_MS;
   if (allowRetry && !response.ok && transientStatus && firstAttemptWasQuick) {
     await new Promise(resolve => setTimeout(resolve, GEMINI_RETRY_DELAY_MS));
-    response = await fetchWithTimeout(
+    ({ response, data } = await fetchJsonWithTimeout(
       url,
       options,
       GEMINI_RETRY_TIMEOUT_MS,
       "Gemini (reintento)"
-    );
-    data = await response.json().catch(() => ({}));
+    ));
   }
 
   if (!response.ok) {
