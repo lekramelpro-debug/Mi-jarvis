@@ -195,6 +195,26 @@ function withTimeout(promise, ms, label) {
   ]).finally(() => clearTimeout(timer));
 }
 
+export async function fetchJsonWithTimeout(url, options, ms, label) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    const response = await fetch(url, { ...options, signal: controller.signal });
+    const data = await response.json().catch(error => {
+      if (controller.signal.aborted) throw error;
+      return {};
+    });
+    return { response, data };
+  } catch (error) {
+    if (controller.signal.aborted) {
+      throw new Error(label + " ha superado el tiempo máximo de espera.");
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function askCloudflare(env, messages) {
   if (!env.AI || typeof env.AI.run !== "function") {
     throw new Error("Workers AI no está disponible.");
@@ -240,8 +260,7 @@ async function askGemini(env, messages, model = GEMINI_MODEL, timeoutMs = AI_TIM
   };
 
   const firstAttemptAt = Date.now();
-  let response = await withTimeout(fetch(url, options), timeoutMs, model === GEMINI_MODEL ? "Gemini" : "Gemini Flash-Lite");
-  let data = await response.json().catch(() => ({}));
+  let { response, data } = await fetchJsonWithTimeout(url, options, timeoutMs, model === GEMINI_MODEL ? "Gemini" : "Gemini Flash-Lite");
 
   // Un 5xx rápido suele ser transitorio. Solo hacemos un reintento breve
   // si aún queda margen dentro del timeout global del navegador (33 s).
@@ -249,12 +268,12 @@ async function askGemini(env, messages, model = GEMINI_MODEL, timeoutMs = AI_TIM
   const firstAttemptWasQuick = Date.now() - firstAttemptAt <= GEMINI_RETRY_WINDOW_MS;
   if (allowRetry && !response.ok && transientStatus && firstAttemptWasQuick) {
     await new Promise(resolve => setTimeout(resolve, GEMINI_RETRY_DELAY_MS));
-    response = await withTimeout(
-      fetch(url, options),
+    ({ response, data } = await fetchJsonWithTimeout(
+      url,
+      options,
       GEMINI_RETRY_TIMEOUT_MS,
       "Gemini (reintento)"
-    );
-    data = await response.json().catch(() => ({}));
+    ));
   }
 
   if (!response.ok) {
