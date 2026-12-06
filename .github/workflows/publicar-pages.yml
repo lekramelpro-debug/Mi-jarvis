@@ -25,6 +25,9 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
+          name: jarvis-pages
       - name: Publicar sitio
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: jarvis-pages
