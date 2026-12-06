@@ -11,8 +11,8 @@ test("el estado inicial no afirma que la IA esté conectada antes de comprobarla
 });
 
 test("la app refleja los eventos online y offline sin afirmar disponibilidad de la IA", () => {
-  assert.match(app, /window\\.addEventListener\\("online", updateNetworkStatus\\)/);
-  assert.match(app, /window\\.addEventListener\\("offline", updateNetworkStatus\\)/);
+  assert.match(app, /window\.addEventListener\("online", updateNetworkStatus\)/);
+  assert.match(app, /window\.addEventListener\("offline", updateNetworkStatus\)/);
   assert.match(app, /RED DISPONIBLE · IA AÚN NO VERIFICADA/);
   assert.match(app, /SIN RED · MODO LOCAL/);
 });
