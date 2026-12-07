@@ -1641,6 +1641,18 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   });
 }
 
+// El estado de red del navegador no confirma la disponibilidad de los proveedores IA.
+function updateNetworkStatus() {
+  const state = $("systemState");
+  if (!state) return;
+  state.textContent = navigator.onLine
+    ? "RED DISPONIBLE · IA AÚN NO VERIFICADA"
+    : "SIN RED · MODO LOCAL";
+}
+window.addEventListener("online", updateNetworkStatus);
+window.addEventListener("offline", updateNetworkStatus);
+updateNetworkStatus();
+
 checkReminders();
 setInterval(checkReminders, 15000);
 document.addEventListener("visibilitychange", () => {
