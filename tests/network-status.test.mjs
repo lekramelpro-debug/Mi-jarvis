@@ -16,3 +16,8 @@ test("los eventos de red actualizan el estado sin afirmar disponibilidad IA", ()
   assert.ok(app.includes("RED DISPONIBLE · IA AÚN NO VERIFICADA"));
   assert.ok(app.includes("SIN RED · MODO LOCAL"));
 });
+
+
+test("el indicador de conexión permanece visible en tablet y móvil", () => {
+  assert.match(css, /@media\s*\(max-width:850px\)[\s\S]*?\.system-state\s*\{\s*display:block/);
+});
