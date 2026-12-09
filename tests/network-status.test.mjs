@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
+const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
 
 test("el estado inicial no afirma que la IA esté conectada", () => {
   assert.match(html, /id="systemState"[^>]*aria-live="polite"[^>]*>COMPROBANDO RED/);
