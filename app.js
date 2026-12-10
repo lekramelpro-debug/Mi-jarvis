@@ -1579,7 +1579,6 @@ setInterval(updateClock, 30000);
 
 restoreChat();
 renderAll();
-$("systemState").textContent = "ASISTENTE CONECTADO";
 
 let installPrompt = null;
 const installButton = $("installBtn");
@@ -1640,6 +1639,20 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     navigator.serviceWorker.register("./service-worker.js").catch(() => {});
   });
 }
+
+// El estado de red del navegador no confirma la disponibilidad de los proveedores IA.
+function updateNetworkStatus() {
+  const state = $("systemState");
+  if (!state) return;
+  const online = navigator.onLine;
+  state.textContent = online
+    ? "RED DISPONIBLE · IA AÚN NO VERIFICADA"
+    : "SIN RED · MODO LOCAL";
+  state.closest(".system-state")?.classList.toggle("offline", !online);
+}
+window.addEventListener("online", updateNetworkStatus);
+window.addEventListener("offline", updateNetworkStatus);
+updateNetworkStatus();
 
 checkReminders();
 setInterval(checkReminders, 15000);
