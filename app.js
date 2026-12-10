@@ -1579,7 +1579,6 @@ setInterval(updateClock, 30000);
 
 restoreChat();
 renderAll();
-$("systemState").textContent = "ASISTENTE CONECTADO";
 
 let installPrompt = null;
 const installButton = $("installBtn");
@@ -1645,9 +1644,11 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 function updateNetworkStatus() {
   const state = $("systemState");
   if (!state) return;
-  state.textContent = navigator.onLine
+  const online = navigator.onLine;
+  state.textContent = online
     ? "RED DISPONIBLE · IA AÚN NO VERIFICADA"
     : "SIN RED · MODO LOCAL";
+  state.closest(".system-state")?.classList.toggle("offline", !online);
 }
 window.addEventListener("online", updateNetworkStatus);
 window.addEventListener("offline", updateNetworkStatus);
