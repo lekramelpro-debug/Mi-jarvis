@@ -22,3 +22,9 @@ test("los eventos de red actualizan el estado sin afirmar disponibilidad IA", ()
 test("el indicador de conexión permanece visible en tablet y móvil", () => {
   assert.match(css, /@media\s*\(max-width:850px\)[\s\S]*?\.system-state\s*\{\s*display:block/);
 });
+
+
+test("el indicador cambia también su estilo visual cuando se pierde la red", () => {
+  assert.ok(app.includes('state.closest(".system-state")?.classList.toggle("offline", !online)'));
+  assert.match(css, /\.system-state\.offline i\s*\{/);
+});
