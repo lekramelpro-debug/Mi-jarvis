@@ -104,3 +104,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 @media (prefers-reduced-motion: reduce){
   .reactor:before,.reactor:after{animation:none!important}
 }
+
+
+/* Diferencia visualmente la desconexión sin depender solo del texto. */
+.system-state.offline{color:#ffb8b8}
+.system-state.offline i{background:#ff8c8c;box-shadow:0 0 10px #ff8c8c}
