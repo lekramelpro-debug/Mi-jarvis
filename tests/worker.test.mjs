@@ -259,7 +259,7 @@ test("activa Flash-Lite si Gemini devuelve 503 y el reintento se queda esperando
     assert.equal(data.provider, "gemini-flash-lite");
     assert.equal(data.reply, "Respaldo recuperado");
     assert.equal(calls, 3);
-    assert.match(requestedModels[2], /gemini-3\\.5-flash-lite:generateContent/);
+    assert.match(requestedModels[2], /gemini-3\.5-flash-lite:generateContent/);
   } finally {
     globalThis.fetch = originalFetch;
   }
