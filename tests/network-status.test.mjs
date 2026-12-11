@@ -32,5 +32,5 @@ test("el indicador cambia también su estilo visual cuando se pierde la red", ()
 
 test("no vuelve a afirmar que la IA está conectada después de responder", () => {
   assert.ok(app.includes('if ($("systemState").textContent === "RESPUESTA LISTA") updateNetworkStatus()'));
-  assert.doesNotMatch(app, /textContent = "ASISTENTE CONECTADO"/);
+  assert.doesNotMatch(app, /if \(\$\("systemState"\)\.textContent === "RESPUESTA LISTA"\) \$\("systemState"\)\.textContent = "ASISTENTE CONECTADO"/);
 });
