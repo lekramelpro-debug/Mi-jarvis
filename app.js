@@ -825,7 +825,7 @@ async function processCommandInternal(raw) {
   say(reply);
   speak(reply);
   window.setTimeout(() => {
-    if ($("systemState").textContent === "RESPUESTA LISTA") $("systemState").textContent = "ASISTENTE CONECTADO";
+    if ($("systemState").textContent === "RESPUESTA LISTA") updateNetworkStatus();
   }, 1800);
 }
 
