@@ -268,12 +268,19 @@ async function askGemini(env, messages, model = GEMINI_MODEL, timeoutMs = AI_TIM
   const firstAttemptWasQuick = Date.now() - firstAttemptAt <= GEMINI_RETRY_WINDOW_MS;
   if (allowRetry && !response.ok && transientStatus && firstAttemptWasQuick) {
     await new Promise(resolve => setTimeout(resolve, GEMINI_RETRY_DELAY_MS));
-    ({ response, data } = await fetchJsonWithTimeout(
-      url,
-      options,
-      GEMINI_RETRY_TIMEOUT_MS,
-      "Gemini (reintento)"
-    ));
+    try {
+      ({ response, data } = await fetchJsonWithTimeout(
+        url,
+        options,
+        GEMINI_RETRY_TIMEOUT_MS,
+        "Gemini (reintento)"
+      ));
+    } catch {
+      // Si el primer intento confirmó un 5xx, no perdemos ese estado porque
+      // el reintento se quede colgado o falle la conexión. Así el Worker puede
+      // activar Flash-Lite en vez de abandonar el respaldo por un timeout.
+      // No exponemos detalles internos ni hacemos llamadas adicionales aquí.
+    }
   }
 
   if (!response.ok) {
