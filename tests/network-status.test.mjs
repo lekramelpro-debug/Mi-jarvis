@@ -34,3 +34,11 @@ test("no vuelve a afirmar que la IA está conectada después de responder", () =
   assert.ok(app.includes('if ($("systemState").textContent === "RESPUESTA LISTA") updateNetworkStatus()'));
   assert.doesNotMatch(app, /if \(\$\("systemState"\)\.textContent === "RESPUESTA LISTA"\) \$\("systemState"\)\.textContent = "ASISTENTE CONECTADO"/);
 });
+
+
+test("la interfaz no presenta los motores de IA como conectados antes de comprobarlos", () => {
+  assert.ok(html.includes("Motores IA · estado no verificado"));
+  assert.ok(html.includes("IA · ESTADO NO VERIFICADO"));
+  assert.ok(html.includes("El estado de los motores de IA se comprueba al enviar un mensaje."));
+  assert.doesNotMatch(html, /IA CONECTADA|Estoy conectado y preparado/);
+});
