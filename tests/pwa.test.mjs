@@ -101,7 +101,7 @@ test("la activación real solo elimina cachés antiguas de JARVIS", async () => 
   handlers.get("activate")({ waitUntil: promise => { activation = promise; } });
   await activation;
 
-  assert.deepEqual(deleted, ["jarvis-cache-v44"]);
+  assert.deepEqual(deleted, ["jarvis-cache-v44", "jarvis-cache-v45"]);
   assert.equal(claimed, true);
 });
 
