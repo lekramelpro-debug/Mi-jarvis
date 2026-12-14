@@ -108,7 +108,7 @@ test("la activación real solo elimina cachés antiguas de JARVIS", async () => 
 
 test("no almacena respuestas privadas, autenticadas o marcadas no-store", async () => {
   const { runInNewContext } = await import("node:vm");
-  const context = {};
+  const context = { self: { addEventListener() {} } };
   runInNewContext(serviceWorker, context);
   const shouldCacheResponse = context.shouldCacheResponse;
   const response = cacheControl => ({
