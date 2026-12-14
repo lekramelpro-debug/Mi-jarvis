@@ -67,7 +67,7 @@ test("invalida la caché PWA al actualizar el frontend", () => {
   const htmlVersion = html.match(/app\.js\?v=jarvis-(\d+)/)?.[1];
   const cacheVersion = serviceWorker.match(/jarvis-cache-v(\d+)/)?.[1];
   const workerAppVersion = serviceWorker.match(/app\.js\?v=jarvis-(\d+)/)?.[1];
-  assert.equal(cacheVersion, "45");
+  assert.equal(cacheVersion, "46");
   assert.equal(htmlVersion, cacheVersion);
   assert.equal(workerAppVersion, cacheVersion);
 });
@@ -103,4 +103,27 @@ test("la activación real solo elimina cachés antiguas de JARVIS", async () => 
 
   assert.deepEqual(deleted, ["jarvis-cache-v44"]);
   assert.equal(claimed, true);
+});
+
+
+test("no almacena respuestas privadas, autenticadas o marcadas no-store", async () => {
+  const { runInNewContext } = await import("node:vm");
+  const context = {};
+  runInNewContext(serviceWorker, context);
+  const shouldCacheResponse = context.shouldCacheResponse;
+  const response = cacheControl => ({
+    ok: true,
+    headers: { get: name => name === "Cache-Control" ? cacheControl : null }
+  });
+  const request = (authorization = false, cache = "default") => ({
+    headers: { has: name => name === "Authorization" && authorization },
+    cache
+  });
+
+  assert.equal(shouldCacheResponse(request(), response("public, max-age=60")), true);
+  assert.equal(shouldCacheResponse(request(true), response("public, max-age=60")), false);
+  assert.equal(shouldCacheResponse(request(false, "no-store"), response("public")), false);
+  assert.equal(shouldCacheResponse(request(), response("private, max-age=60")), false);
+  assert.equal(shouldCacheResponse(request(), response("no-store")), false);
+  assert.equal(shouldCacheResponse(request(), { ...response("public"), ok: false }), false);
 });
