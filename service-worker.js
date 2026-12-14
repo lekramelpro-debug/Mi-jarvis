@@ -1,6 +1,15 @@
 const CACHE_PREFIX = "jarvis-cache-";
-const CACHE_NAME = "jarvis-cache-v45";
-const FILES = ["./", "./index.html", "./styles.css", "./app.js?v=jarvis-45", "./manifest.webmanifest"];
+const CACHE_NAME = "jarvis-cache-v46";
+const FILES = ["./", "./index.html", "./styles.css", "./app.js?v=jarvis-46", "./manifest.webmanifest"];
+
+function shouldCacheResponse(request, response) {
+  if (request.headers.has("Authorization") || request.cache === "no-store") return false;
+  if (!response.ok) return false;
+
+  const cacheControl = response.headers.get("Cache-Control") || "";
+  const directives = cacheControl.split(",").map(value => value.trim().split("=")[0].toLowerCase());
+  return !directives.includes("no-store") && !directives.includes("private");
+}
 
 self.addEventListener("install", event => {
   event.waitUntil(
@@ -28,7 +37,7 @@ self.addEventListener("fetch", event => {
   // Network-first: refresh installed clients online and keep a reliable cache fallback.
   const networkResponse = fetch(event.request);
   const cacheUpdate = networkResponse.then(response => {
-    if (!response.ok) return;
+    if (!shouldCacheResponse(event.request, response)) return;
     return caches.open(CACHE_NAME).then(cache =>
       cache.put(event.request, response.clone())
     );
