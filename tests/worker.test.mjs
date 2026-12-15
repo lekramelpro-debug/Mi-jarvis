@@ -574,3 +574,46 @@ test("el cliente deja completar ambos intentos secuenciales de IA", async () => 
   );
   assert.match(app, /window\.setTimeout\(\(\) => controller\.abort\(\), AI_REQUEST_TIMEOUT_MS\)/);
 });
+
+
+test("conserva el 503 inicial y activa Flash-Lite si falla la conexión durante el reintento", async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  const requestedModels = [];
+  globalThis.fetch = async (url) => {
+    calls++;
+    requestedModels.push(String(url));
+    if (calls === 1) {
+      return new Response(JSON.stringify({ error: { status: "UNAVAILABLE" } }), {
+        status: 503,
+        headers: { "Content-Type": "application/json" }
+      });
+    }
+    if (calls === 2) {
+      throw new TypeError("Simulated network interruption");
+    }
+    return new Response(JSON.stringify({
+      candidates: [{ content: { parts: [{ text: "Flash-Lite recuperado tras fallo de red" }] } }]
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+
+  try {
+    const response = await worker.fetch(
+      makeRequest({ messages: validMessages }),
+      {
+        AI: { run: async () => { throw new Error("Cloudflare temporalmente no disponible"); } },
+        GEMINI_API_KEY: "test-only-secret"
+      }
+    );
+    const data = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(data.provider, "gemini-flash-lite");
+    assert.equal(data.reply, "Flash-Lite recuperado tras fallo de red");
+    assert.equal(calls, 3);
+    assert.match(requestedModels[0], /gemini-3\\.8-flash:generateContent/);
+    assert.match(requestedModels[1], /gemini-3\\.8-flash:generateContent/);
+    assert.match(requestedModels[2], /gemini-3\\.5-flash-lite:generateContent/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
