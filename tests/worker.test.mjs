@@ -610,9 +610,9 @@ test("conserva el 503 inicial y activa Flash-Lite si falla la conexión durante 
     assert.equal(data.provider, "gemini-flash-lite");
     assert.equal(data.reply, "Flash-Lite recuperado tras fallo de red");
     assert.equal(calls, 3);
-    assert.match(requestedModels[0], /gemini-3\\.8-flash:generateContent/);
-    assert.match(requestedModels[1], /gemini-3\\.8-flash:generateContent/);
-    assert.match(requestedModels[2], /gemini-3\\.5-flash-lite:generateContent/);
+    assert.match(requestedModels[0], /gemini-3\.8-flash:generateContent/);
+    assert.match(requestedModels[1], /gemini-3\.8-flash:generateContent/);
+    assert.match(requestedModels[2], /gemini-3\.5-flash-lite:generateContent/);
   } finally {
     globalThis.fetch = originalFetch;
   }
