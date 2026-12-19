@@ -109,3 +109,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 /* Diferencia visualmente la desconexión sin depender solo del texto. */
 .system-state.offline{color:#ffb8b8}
 .system-state.offline i{background:#ff8c8c;box-shadow:0 0 10px #ff8c8c}
+
+
+/* Respect system motion preferences for users who request reduced animation. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
