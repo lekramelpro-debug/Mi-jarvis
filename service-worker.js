@@ -1,6 +1,6 @@
 const CACHE_PREFIX = "jarvis-cache-";
-const CACHE_NAME = "jarvis-cache-v45";
-const FILES = ["./", "./index.html", "./styles.css", "./app.js?v=jarvis-45", "./manifest.webmanifest"];
+const CACHE_NAME = "jarvis-cache-v46";
+const FILES = ["./", "./index.html", "./styles.css", "./app.js?v=jarvis-46", "./manifest.webmanifest"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
