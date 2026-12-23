@@ -78,3 +78,10 @@ La instalación PWA no convierte la web en una aplicación con control total del
 Hay un proyecto Android inicial en [`android-companion/`](./android-companion/). Incluye accesos para abrir Chrome, ChatGPT y Claude: intenta abrir la app instalada y recurre a su web si no está disponible. No solicita permisos sensibles ni ejecuta acciones en segundo plano. Consulta su README para compilarlo con Android Studio y JDK 17. GitHub Actions ya ha compilado correctamente el APK de depuración; todavía falta probar su instalación y las notificaciones en un dispositivo Android real.
 
 Esta primera versión no controla libremente el teléfono. Cualquier automatización futura deberá pedir autorización, usar permisos mínimos y revocables y mostrar lo que ha hecho. No se habilitarán llamadas automáticas ni control remoto oculto.
+
+
+## NIMBO Content Studio
+
+La navegación incluye **NIMBO Studio**, un espacio para preparar hooks, organizar guiones y clips, y registrar métricas orgánicas. Funciona en el navegador, sin Linux ni instalación local. Los hooks y las métricas se guardan en el dispositivo y se incluyen en las copias de seguridad JSON. También pueden exportarse por separado a CSV.
+
+El generador usa el chat de JARVIS y aplica PCD (Promesa, Curiosidad, Disruptividad) al hook y PAS (Problema, Agitación, Solución) al guion. No hay conexión directa con TikTok/Instagram ni analítica automática: las cifras se introducen manualmente. Consulta [docs/nimbo-content-studio.md](./docs/nimbo-content-studio.md) para las reglas y límites del flujo.
