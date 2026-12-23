@@ -67,7 +67,7 @@ test("invalida la caché PWA al actualizar el frontend", () => {
   const htmlVersion = html.match(/app\.js\?v=jarvis-(\d+)/)?.[1];
   const cacheVersion = serviceWorker.match(/jarvis-cache-v(\d+)/)?.[1];
   const workerAppVersion = serviceWorker.match(/app\.js\?v=jarvis-(\d+)/)?.[1];
-  assert.equal(cacheVersion, "45");
+  assert.equal(cacheVersion, "46");
   assert.equal(htmlVersion, cacheVersion);
   assert.equal(workerAppVersion, cacheVersion);
 });
@@ -81,6 +81,7 @@ test("la activación real solo elimina cachés antiguas de JARVIS", async () => 
   const cacheNames = [
     "jarvis-cache-v44",
     "jarvis-cache-v45",
+    "jarvis-cache-v46",
     "another-app-cache-v3",
     "workbox-precache-v2"
   ];
@@ -101,6 +102,18 @@ test("la activación real solo elimina cachés antiguas de JARVIS", async () => 
   handlers.get("activate")({ waitUntil: promise => { activation = promise; } });
   await activation;
 
-  assert.deepEqual(deleted, ["jarvis-cache-v44"]);
+  assert.deepEqual(deleted, ["jarvis-cache-v44", "jarvis-cache-v45"]);
   assert.equal(claimed, true);
+});
+
+
+test("NIMBO Studio incluye generación, registro de hooks y métricas", () => {
+  assert.match(html, /id="view-nimbo"/);
+  assert.match(html, /data-nimbo-action="hooks"/);
+  assert.match(html, /id="nimboHookForm"/);
+  assert.match(html, /id="nimboMetricForm"/);
+  assert.match(app, /jarvis-nimbo-hooks-v1/);
+  assert.match(app, /jarvis-nimbo-metrics-v1/);
+  assert.match(app, /Promesa, Curiosidad y Disruptividad/);
+  assert.match(app, /No mostrar a un menor usando NIMBO dentro de un coche/);
 });

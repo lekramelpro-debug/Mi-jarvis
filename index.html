@@ -16,6 +16,7 @@
     <button class="nav" data-view="memory">▤ <span>Memoria</span></button>
     <button class="nav" data-view="tasks">✓ <span>Mis tareas</span></button>
     <button class="nav" data-view="research">⌕ <span>Investigación</span></button>
+    <button class="nav" data-view="nimbo">✦ <span>NIMBO Studio</span></button>
     <button class="nav" data-view="tools">⌘ <span>Herramientas</span></button>
   </nav>
   <div class="sidebar-foot"><span class="pulse"></span> VERSIÓN 1.2 <small>Motores IA · estado no verificado</small></div>
@@ -117,6 +118,60 @@
   </section>
   <section class="panel"><div class="section-head"><div><span class="eyebrow">ACCESO RÁPIDO</span><h3>Herramientas</h3></div></div><div class="quick-grid"><button class="quick" data-go="tasks"><b>✓</b><span>Planificar mi día</span><small>Organiza prioridades</small></button><button class="quick" data-go="memory"><b>▤</b><span>Guardar una idea</span><small>Memoria de este dispositivo</small></button><button class="quick" data-go="research"><b>⌕</b><span>Investigar</span><small>Abrir búsqueda web</small></button><button class="quick" data-go="tools"><b>⌘</b><span>Mis herramientas</span><small>Accesos y ajustes</small></button></div></section>
 </section>
+
+<section class="view" id="view-nimbo">
+  <section class="panel">
+    <span class="eyebrow">NIMBO · SISTEMA DE CONTENIDO ORGÁNICO</span>
+    <h2>NIMBO Content Studio</h2>
+    <p class="muted">Genera hooks, prepara guiones y aprende de los resultados. Los registros se guardan en este dispositivo; puedes exportarlos a CSV.</p>
+    <div class="notice">Control de afirmaciones: hasta tener documentación del proveedor, no mostrar a menores usando NIMBO dentro del coche ni afirmar que mejora la seguridad, evita que la cabeza caiga, protege el cuello, es compatible, está homologado o está garantizado. No inventar reseñas, plazos, precios ni condiciones comerciales. Presentar el producto sin simular su uso en el coche.</div>
+    <div class="quick-grid">
+      <button class="quick" type="button" data-nimbo-action="hooks"><b>01</b><span>Generar hooks</span><small>8 opciones con PCD y PAS</small></button>
+      <button class="quick" type="button" data-nimbo-action="scripts"><b>02</b><span>Crear guiones</span><small>Vídeos cortos con clips disponibles</small></button>
+      <button class="quick" type="button" data-nimbo-action="clips"><b>03</b><span>Organizar clips</span><small>Elegir qué material encaja en cada vídeo</small></button>
+      <button class="quick" type="button" data-nimbo-action="review"><b>04</b><span>Analizar resultados</span><small>Detectar patrones sin inventar métricas</small></button>
+    </div>
+  </section>
+  <div class="grid two">
+    <section class="panel">
+      <div class="section-head"><div><span class="eyebrow">BIBLIOTECA DE HOOKS</span><h3>Guardar un hook</h3></div><span class="tag" id="nimboHookCount">0 guardados</span></div>
+      <form id="nimboHookForm" class="stack-form">
+        <label for="nimboHookText">Texto exacto del hook</label>
+        <textarea id="nimboHookText" rows="3" maxlength="500" placeholder="Escribe el texto que aparece o se escucha al inicio..." required></textarea>
+        <label for="nimboHookAngle">Ángulo</label>
+        <select id="nimboHookAngle"><option>Identificación / situación</option><option>Curiosidad / descubrimiento</option><option>Presentación de variantes</option><option>FAQ / objeción comercial</option><option>Entretenimiento / elección</option><option>Otro</option></select>
+        <label for="nimboHookFormat">Formato</label>
+        <select id="nimboHookFormat"><option>Reel 9:16</option><option>TikTok 9:16</option><option>Carrusel</option><option>Otro</option></select>
+        <label for="nimboHookVariant">Variante</label>
+        <select id="nimboHookVariant"><option>Husky</option><option>Cerdito</option><option>Conejito</option><option>Varias / sin variante</option></select>
+        <button class="btn primary" type="submit">Guardar hook</button>
+      </form>
+      <div class="divider"></div>
+      <div class="section-head"><h4>Hooks guardados</h4><button class="btn secondary small" id="nimboExportHooks" type="button">Exportar CSV</button></div>
+      <div id="nimboHookList" class="item-list"><p class="muted">Todavía no hay hooks guardados.</p></div>
+    </section>
+    <section class="panel">
+      <div class="section-head"><div><span class="eyebrow">REGISTRO DE PUBLICACIONES</span><h3>Guardar métricas</h3></div><span class="tag" id="nimboMetricCount">0 registros</span></div>
+      <form id="nimboMetricForm" class="stack-form">
+        <label for="nimboMetricHook">Hook utilizado</label><select id="nimboMetricHook" required><option value="">Guarda primero un hook</option></select>
+        <label for="nimboMetricDate">Fecha de publicación</label><input id="nimboMetricDate" type="date" required>
+        <label for="nimboMetricViews">Visualizaciones</label><input id="nimboMetricViews" type="number" min="0" max="100000000" required>
+        <label for="nimboMetricLikes">Me gusta</label><input id="nimboMetricLikes" type="number" min="0" max="100000000" value="0">
+        <label for="nimboMetricComments">Comentarios</label><input id="nimboMetricComments" type="number" min="0" max="100000000" value="0">
+        <label for="nimboMetricShares">Compartidos</label><input id="nimboMetricShares" type="number" min="0" max="100000000" value="0">
+        <label for="nimboMetricSaves">Guardados</label><input id="nimboMetricSaves" type="number" min="0" max="100000000" value="0">
+        <label for="nimboMetricProfile">Visitas al perfil</label><input id="nimboMetricProfile" type="number" min="0" max="100000000" value="0">
+        <label for="nimboMetricClicks">Clics al enlace</label><input id="nimboMetricClicks" type="number" min="0" max="100000000" value="0">
+        <label for="nimboMetricRetention">Retención media (%) · opcional</label><input id="nimboMetricRetention" type="number" min="0" max="100" step="0.1" placeholder="Ej.: 42.5">
+        <button class="btn primary" type="submit">Guardar métricas</button>
+      </form>
+      <div class="divider"></div>
+      <div class="section-head"><h4>Historial</h4><button class="btn secondary small" id="nimboExportMetrics" type="button">Exportar CSV</button></div>
+      <div id="nimboMetricList" class="item-list"><p class="muted">Aún no hay métricas registradas.</p></div>
+    </section>
+  </div>
+</section>
+
 <section class="view" id="view-memory"><section class="panel"><span class="eyebrow">BASE DE CONOCIMIENTO LOCAL</span><h2>Memoria de JARVIS</h2><p class="muted">Guarda ideas y datos que quieras consultar después. Se almacenan en este navegador y no se sincronizan con otros dispositivos. Puedes permitir que la IA use estas notas desde Herramientas.</p><form id="memoryForm" class="stack-form"><label for="memoryInput">Nueva nota</label><textarea id="memoryInput" maxlength="1000" rows="3" placeholder="Escribe una idea, preferencia o información útil..."></textarea><button class="btn primary" type="submit">Guardar en memoria</button></form><div class="section-head"><h3>Notas guardadas</h3><button class="btn secondary small" id="exportMemory">Exportar notas</button></div><div id="memoryList" class="item-list"></div></section></section>
 <section class="view" id="view-tasks"><section class="panel"><span class="eyebrow">PLANIFICACIÓN PERSONAL</span><h2>Mis tareas</h2><p class="muted">Organiza tus próximos pasos. Puedes añadir fecha y hora para programar un aviso local.</p><form id="taskForm" class="task-form"><input id="taskInput" aria-label="Nueva tarea" maxlength="160" placeholder="¿Qué necesitas hacer?" required><input id="taskDate" type="datetime-local" aria-label="Fecha y hora del recordatorio"><select id="taskPriority" aria-label="Prioridad"><option value="Normal">Normal</option><option value="Alta">Alta</option><option value="Baja">Baja</option></select><button class="btn primary">Añadir</button></form><p class="hint">Para recibir avisos, activa las notificaciones en Herramientas y mantén JARVIS abierto.</p><div class="section-head"><h3>Lista de tareas</h3><span class="tag" id="taskSummary">0 pendientes</span></div><div id="taskList" class="item-list"></div></section></section>
 <section class="view" id="view-research"><section class="panel"><span class="eyebrow">ACCESO A INTERNET</span><h2>Centro de investigación</h2><p class="muted">Esta versión abre búsquedas en tu navegador. Todavía no lee páginas ni resume resultados automáticamente.</p><form id="searchForm" class="search-form"><input id="searchInput" aria-label="Consulta de búsqueda" maxlength="200" placeholder="¿Qué quieres investigar?" required><button class="btn primary">Buscar en web ↗</button></form><div class="quick-grid search-engines"><a class="quick link-card" href="https://www.google.com/" target="_blank" rel="noopener"><b>G</b><span>Google</span><small>Búsqueda general</small></a><a class="quick link-card" href="https://www.wikipedia.org/" target="_blank" rel="noopener"><b>W</b><span>Wikipedia</span><small>Enciclopedia</small></a><a class="quick link-card" href="https://news.google.com/" target="_blank" rel="noopener"><b>▤</b><span>Noticias</span><small>Actualidad</small></a></div></section></section>
@@ -176,5 +231,5 @@
 <footer>J.A.R.V.I.S. · VERSIÓN 1.0 · Voz y chat mejorados.</footer>
 </main>
 </div>
-<script src="./app.js?v=jarvis-45" defer></script>
+<script src="./app.js?v=jarvis-46" defer></script>
 </body></html>
