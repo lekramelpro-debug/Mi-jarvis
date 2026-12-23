@@ -877,8 +877,10 @@ $("exportAll").addEventListener("click", () => {
     personality: String(settings.personality || "").slice(0, 20000)
   };
   download("jarvis-copia-seguridad.json", {
-    version: 7,
+    version: 8,
     businessTests: read(businessTestsKey),
+    nimboHooks: read("jarvis-nimbo-hooks-v1"),
+    nimboMetrics: read("jarvis-nimbo-metrics-v1"),
     notes: read(KEYS.notes),
     tasks: read(KEYS.tasks),
     chat: read(KEYS.chat),
@@ -935,6 +937,22 @@ $("importFile").addEventListener("change", async event => {
         typeof item.hypothesis === "string" && typeof item.result === "string" &&
         typeof item.next === "string" && item.name.length <= 140 &&
         item.hypothesis.length <= 400 && item.result.length <= 500 && item.next.length <= 180));
+    const validNimboHooks = value => value === undefined ||
+      (Array.isArray(value) && value.length <= 300 && value.every(item =>
+        item && typeof item.id === "string" && typeof item.text === "string" &&
+        item.text.length <= 500 && typeof item.angle === "string" &&
+        typeof item.format === "string" && typeof item.variant === "string" &&
+        typeof item.created === "string"));
+    const validNimboMetrics = value => value === undefined ||
+      (Array.isArray(value) && value.length <= 500 && value.every(item =>
+        item && typeof item.id === "string" && typeof item.hookId === "string" &&
+        typeof item.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(item.date) &&
+        ["views","likes","comments","shares","saves","profile","clicks"].every(key =>
+          Number.isFinite(item[key]) && item[key] >= 0) &&
+        (item.retention === null || (Number.isFinite(item.retention) && item.retention >= 0 && item.retention <= 100))));
+    if (!validNimboHooks(data.nimboHooks) || !validNimboMetrics(data.nimboMetrics)) {
+      throw new Error("Los datos de NIMBO no tienen un formato válido");
+    }
     if (!validFutsalReviews(data.futsalReviews) || !validWeeklyReviews(data.weeklyReviews) ||
         !validBusinessTests(data.businessTests)) {
       throw new Error("El historial de progreso no tiene un formato válido");
@@ -989,6 +1007,14 @@ $("importFile").addEventListener("change", async event => {
       if (!write(businessTestsKey, data.businessTests)) throw new Error("No se pudo guardar el historial de negocio");
       businessTests = data.businessTests;
       renderBusinessTests();
+    }
+    if (data.nimboHooks !== undefined) {
+      if (!write("jarvis-nimbo-hooks-v1", data.nimboHooks)) throw new Error("No se pudo guardar la biblioteca de hooks");
+      nimboHooks = data.nimboHooks; renderNimboHooks();
+    }
+    if (data.nimboMetrics !== undefined) {
+      if (!write("jarvis-nimbo-metrics-v1", data.nimboMetrics)) throw new Error("No se pudieron guardar las métricas de NIMBO");
+      nimboMetrics = data.nimboMetrics; renderNimboMetrics();
     }
     renderDailySkillStatus();
     renderFutsalStatus();
