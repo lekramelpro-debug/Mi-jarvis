@@ -906,7 +906,9 @@ $("importFile").addEventListener("change", async event => {
     }
     if (data.notes.length > 5000 || data.tasks.length > 5000 ||
         (Array.isArray(data.chat) && data.chat.length > 5000) ||
-        (Array.isArray(data.businessTests) && data.businessTests.length > 100) ||\n        (Array.isArray(data.nimboHooks) && data.nimboHooks.length > 300) ||\n        (Array.isArray(data.nimboMetrics) && data.nimboMetrics.length > 500)) {
+        (Array.isArray(data.businessTests) && data.businessTests.length > 100) ||
+        (Array.isArray(data.nimboHooks) && data.nimboHooks.length > 300) ||
+        (Array.isArray(data.nimboMetrics) && data.nimboMetrics.length > 500)) {
       throw new Error("La copia supera el tamaño admitido");
     }
     const validProgress = value => value === undefined ||
