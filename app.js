@@ -157,6 +157,7 @@ function setView(name) {
   });
   const titles = {
     home: "Centro de mando",
+    nimbo: "NIMBO Content Studio",
     memory: "Memoria",
     tasks: "Mis tareas",
     research: "Investigación",
@@ -1672,3 +1673,107 @@ window.setInterval(() => {
 if (settings.syncToken) {
   window.setTimeout(() => syncNow(true), 1200);
 }
+
+
+// NIMBO Content Studio — registros locales y conexión con el chat de JARVIS.
+const NIMBO_HOOKS_KEY = "jarvis-nimbo-hooks-v1";
+const NIMBO_METRICS_KEY = "jarvis-nimbo-metrics-v1";
+let nimboHooks = read(NIMBO_HOOKS_KEY, []);
+let nimboMetrics = read(NIMBO_METRICS_KEY, []);
+
+const nimboPrompts = {
+  hooks: `Trabaja como estratega de contenido orgánico para NIMBO. Genera 8 hooks distintos para Reels/TikTok. Consulta primero las estructuras disponibles de "1000 Hooks Virales" que se incluyen aquí como referencia: (1) "Así es como se ve [cosa] cuando..." (2) "¿Y si te dijera que este [ítem]..." (3) "Aquí está lo que debes buscar al comprar [producto]" (4) "¿Realmente importa qué tipo de [producto]...?" (5) "Todos te dicen [idea], pero nadie te explica [detalle]". No copies literalmente: adapta y cita la estructura base por nombre/idea. El archivo "BONUS 2 – 50 Hooks Para Viralizar Siempre" no está disponible en este espacio, así que no afirmes usarlo. Para cada hook, puntúa Promesa, Curiosidad y Disruptividad (PCD) de 0 a 2 y explica en una línea. Después añade una estructura PAS (Problema, Agitación, Solución) que el vídeo pueda demostrar realmente. Contexto: NIMBO vende una almohada infantil de viaje con variantes Husky, Cerdito y Conejito. Producto de forma H. La ficha y la documentación de uso/compatibilidad aún no están confirmadas. No mostrar a un menor usando NIMBO dentro de un coche. No afirmar seguridad, homologación, compatibilidad con sillas/cinturones, protección del cuello, prevención de caída de cabeza ni resultados no demostrados. No inventar reseñas, testimonios, urgencia, plazos, descuentos, precio ni condiciones de devolución. Prioriza hooks de identificación, elección entre personajes, detalles visibles y preguntas comerciales verificables. No propongas hooks que dependan de demostrar su uso dentro del coche.`,
+  scripts: `Prepara 3 guiones de vídeo vertical para NIMBO, de 10–15 segundos, usando solo clips y planos que describa el usuario. Estructura: 0–2 s hook visual y textual; 2–7 s desarrollo; 7–11 s presentación visual del producto; cierre comercial solo con datos confirmados. Cada guion debe incluir texto en pantalla, voz opcional, plano exacto, corte/ritmo, descripción y CTA. Aplica PCD al hook y PAS al relato. Respeta estrictamente: no mostrar menores usando el producto dentro del coche; no representar el producto instalado en una silla infantil ni junto a un cinturón/arnés; no afirmar seguridad, homologación, compatibilidad, protección del cuello, prevención de caída de cabeza o comodidad garantizada. El producto tiene forma H, no U. Mantén su diseño idéntico a la referencia.`,
+  clips: `Ayuda a organizar los clips de NIMBO. Pide o utiliza una lista con nombre de archivo, duración, qué aparece, variante, encuadre, calidad y restricciones. Clasifica cada clip por función (hook visual, desarrollo, producto, detalle, transición, cierre), recomienda combinaciones concretas y explica qué clips no deben mezclarse. No inventes contenido de clips que no hayas visto. No propongas planos de menores usando el producto en el coche ni demostraciones en sillas infantiles. El producto es de forma H y debe conservar su aspecto exacto.`,
+  review: `Analiza los resultados de contenido de NIMBO con los datos reales que se faciliten. Compara hooks, formatos, variantes y horas solo si hay datos suficientes. Calcula tasas con sus denominadores, separa hechos de hipótesis y no declares ganador por una sola publicación. Señala muestras pequeñas, diferencias de plataforma y variables que impiden una comparación justa. Propón un siguiente experimento que cambie una variable cada vez. Nunca inventes métricas ni atribuyas ventas a un vídeo sin evidencia.`
+};
+
+function nimboEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[char]));
+}
+function nimboDownloadCsv(filename, rows) {
+  if (!rows.length) { say("Todavía no hay datos para exportar."); return; }
+  const csv = rows.map(row => row.map(value => '"' + String(value ?? "").replace(/"/g, '""') + '"').join(";")).join("\r\n");
+  const blob = new Blob(["\uFEFF" + csv], {type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url; link.download = filename; link.click();
+  URL.revokeObjectURL(url);
+}
+function renderNimboHooks() {
+  const list = $("nimboHookList");
+  const select = $("nimboMetricHook");
+  if (!list || !select) return;
+  list.replaceChildren(); select.replaceChildren();
+  $("nimboHookCount").textContent = nimboHooks.length + " guardados";
+  if (!nimboHooks.length) list.append(safeText("p","Todavía no hay hooks guardados.","empty"));
+  nimboHooks.forEach(hook => {
+    const row = safeText("div","","data-item");
+    row.append(safeText("span",hook.text,"item-text"));
+    row.append(safeText("small",hook.angle + " · " + hook.format + " · " + hook.variant + " · " + new Date(hook.created).toLocaleDateString("es-ES")));
+    const remove = safeText("button","Borrar","delete-btn");
+    remove.type = "button";
+    remove.addEventListener("click", () => {
+      nimboHooks = nimboHooks.filter(item => item.id !== hook.id);
+      write(NIMBO_HOOKS_KEY,nimboHooks); renderNimboHooks(); renderNimboMetrics();
+    });
+    row.append(remove); list.append(row);
+  });
+  const placeholder = document.createElement("option"); placeholder.value = ""; placeholder.textContent = nimboHooks.length ? "Selecciona un hook" : "Guarda primero un hook"; select.append(placeholder);
+  nimboHooks.forEach(hook => {
+    const option = document.createElement("option"); option.value = hook.id;
+    option.textContent = hook.text.slice(0,90); select.append(option);
+  });
+}
+function renderNimboMetrics() {
+  const list = $("nimboMetricList");
+  if (!list) return;
+  list.replaceChildren(); $("nimboMetricCount").textContent = nimboMetrics.length + " registros";
+  if (!nimboMetrics.length) { list.append(safeText("p","Aún no hay métricas registradas.","empty")); return; }
+  nimboMetrics.slice().sort((a,b) => b.date.localeCompare(a.date)).forEach(metric => {
+    const hook = nimboHooks.find(item => item.id === metric.hookId);
+    const interactions = metric.likes + metric.comments + metric.shares + metric.saves;
+    const rate = metric.views > 0 ? (interactions / metric.views * 100).toFixed(2) + "%" : "—";
+    const row = safeText("div","","data-item");
+    row.append(safeText("span",(hook?.text || "Hook eliminado") + " · " + metric.date,"item-text"));
+    row.append(safeText("small",metric.views.toLocaleString("es-ES") + " visualizaciones · interacción " + rate + " · " + metric.profile + " visitas al perfil · " + metric.clicks + " clics" + (metric.retention === null ? "" : " · retención " + metric.retention + "%")));
+    const remove = safeText("button","Borrar","delete-btn"); remove.type = "button";
+    remove.addEventListener("click", () => { nimboMetrics = nimboMetrics.filter(item => item.id !== metric.id); write(NIMBO_METRICS_KEY,nimboMetrics); renderNimboMetrics(); });
+    row.append(remove); list.append(row);
+  });
+}
+$("nimboHookForm")?.addEventListener("submit", event => {
+  event.preventDefault();
+  const hook = {id:"nimbo-hook-"+Date.now(),created:new Date().toISOString(),text:$("nimboHookText").value.trim(),angle:$("nimboHookAngle").value,format:$("nimboHookFormat").value,variant:$("nimboHookVariant").value};
+  if (!hook.text) return;
+  nimboHooks.unshift(hook); nimboHooks = nimboHooks.slice(0,300);
+  if (!write(NIMBO_HOOKS_KEY,nimboHooks)) { nimboHooks.shift(); say("No se pudo guardar el hook. Comprueba el espacio disponible."); return; }
+  $("nimboHookForm").reset(); renderNimboHooks(); say("Hook guardado en la biblioteca de NIMBO.");
+});
+$("nimboMetricForm")?.addEventListener("submit", event => {
+  event.preventDefault();
+  const number = id => Math.max(0,Number($(id).value)||0);
+  const views = number("nimboMetricViews");
+  const metric = {id:"nimbo-metric-"+Date.now(),hookId:$("nimboMetricHook").value,date:$("nimboMetricDate").value,views,likes:number("nimboMetricLikes"),comments:number("nimboMetricComments"),shares:number("nimboMetricShares"),saves:number("nimboMetricSaves"),profile:number("nimboMetricProfile"),clicks:number("nimboMetricClicks"),retention:$("nimboMetricRetention").value===""?null:Number($("nimboMetricRetention").value)};
+  if (!metric.hookId || !metric.date || !Number.isFinite(views)) return;
+  nimboMetrics.unshift(metric); nimboMetrics = nimboMetrics.slice(0,500);
+  if (!write(NIMBO_METRICS_KEY,nimboMetrics)) { nimboMetrics.shift(); say("No se pudieron guardar las métricas. Comprueba el espacio disponible."); return; }
+  $("nimboMetricForm").reset(); $("nimboMetricDate").value = new Date().toISOString().slice(0,10); renderNimboMetrics(); say("Métricas guardadas. Se han registrado sin alterar los datos originales.");
+});
+$("nimboExportHooks")?.addEventListener("click", () => nimboDownloadCsv("nimbo-hooks.csv",[["hook","angle","format","variant","created"],...nimboHooks.map(h=>[h.text,h.angle,h.format,h.variant,h.created])]));
+$("nimboExportMetrics")?.addEventListener("click", () => nimboDownloadCsv("nimbo-metrics.csv",[["date","hook","views","likes","comments","shares","saves","profile_visits","link_clicks","avg_retention_percent"],...nimboMetrics.map(m=>[m.date,nimboHooks.find(h=>h.id===m.hookId)?.text||"Hook eliminado",m.views,m.likes,m.comments,m.shares,m.saves,m.profile,m.clicks,m.retention])]));
+document.querySelectorAll("[data-nimbo-action]").forEach(button => button.addEventListener("click", () => {
+  const action = button.dataset.nimboAction;
+  let prompt = nimboPrompts[action];
+  if (!prompt) return;
+  if (action === "review") {
+    const summary = nimboMetrics.map(m => {
+      const hook = nimboHooks.find(h => h.id === m.hookId);
+      return {date:m.date,hook:hook?.text||"eliminado",views:m.views,likes:m.likes,comments:m.comments,shares:m.shares,saves:m.saves,profile_visits:m.profile,clicks:m.clicks,retention:m.retention};
+    });
+    prompt += "\n\nDatos registrados en la app (JSON):\n" + JSON.stringify(summary);
+  }
+  processCommand(prompt);
+}));
+$("nimboMetricDate") && ($("nimboMetricDate").value = new Date().toISOString().slice(0,10));
+renderNimboHooks(); renderNimboMetrics();
